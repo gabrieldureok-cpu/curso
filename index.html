@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Idioma por país - Three.js</title>
+    <style>
+      html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; background: #070d19; color: #fff; }
+      #app { position: fixed; inset: 0; }
+      .panel { position: fixed; top: 16px; left: 16px; z-index: 10; background: rgba(0,0,0,.5); padding: 12px 14px; border-radius: 10px; backdrop-filter: blur(4px); }
+      .panel h1 { margin: 0 0 6px; font-size: 16px; }
+      .panel p { margin: 4px 0; font-size: 14px; }
+      select { margin-top: 8px; width: 100%; }
+    </style>
+  </head>
+  <body>
+    <div class="panel">
+      <h1 id="title"></h1>
+      <p id="country"></p>
+      <p id="language"></p>
+      <label for="langSelect" id="label"></label>
+      <select id="langSelect">
+        <option value="en">English</option>
+        <option value="pt">Português</option>
+        <option value="es">Español</option>
+      </select>
+    </div>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
