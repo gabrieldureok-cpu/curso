@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Globe Geolocation</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        height: 100%;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: #050d1a;
+        color: #fff;
+        overflow: hidden;
+      }
+
+      #app { position: fixed; inset: 0; }
+
+      /* ── Panel ── */
+      .panel {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        z-index: 10;
+        background: rgba(5, 15, 35, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        padding: 16px 18px 14px;
+        border-radius: 16px;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        min-width: 230px;
+        box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.06);
+        animation: slideIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+
+      @keyframes slideIn {
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      /* ── Header ── */
+      .panel-header {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 13px;
+        padding-bottom: 11px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #2fbf71;
+        box-shadow: 0 0 8px #2fbf71;
+        flex-shrink: 0;
+        transition: background 0.4s, box-shadow 0.4s;
+        animation: blink 2.4s ease-in-out infinite;
+      }
+
+      @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50%       { opacity: 0.35; }
+      }
+
+      .panel-title {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.55);
+      }
+
+      /* ── Info rows ── */
+      .info-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 7px 0;
+      }
+
+      .info-label {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.38);
+        min-width: 64px;
+        flex-shrink: 0;
+      }
+
+      .info-value {
+        font-size: 13px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.9);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 140px;
+      }
+
+      .lang-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        transition: background 0.35s, color 0.35s, border-color 0.35s, box-shadow 0.35s;
+      }
+
+      /* ── Divider ── */
+      .sep {
+        height: 1px;
+        background: rgba(255, 255, 255, 0.07);
+        margin: 11px 0;
+      }
+
+      /* ── Language selector ── */
+      .lang-selector-label {
+        display: block;
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.38);
+        margin-bottom: 6px;
+      }
+
+      select {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.11);
+        color: rgba(255, 255, 255, 0.85);
+        padding: 7px 10px;
+        border-radius: 8px;
+        font-size: 13px;
+        cursor: pointer;
+        outline: none;
+        transition: border-color 0.2s, background 0.2s;
+        appearance: none;
+        -webkit-appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(255,255,255,0.4)' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        padding-right: 30px;
+      }
+
+      select:hover  { border-color: rgba(255, 255, 255, 0.22); background-color: rgba(255,255,255,0.09); }
+      select:focus  { border-color: rgba(255, 255, 255, 0.35); }
+      select option { background: #0d1f3c; color: #fff; }
+
+      /* ── Secure footer ── */
+      .secure-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 11px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+        font-size: 10.5px;
+        color: rgba(255, 255, 255, 0.32);
+        letter-spacing: 0.2px;
+      }
+
+      .lock-icon { font-size: 11px; flex-shrink: 0; }
+    </style>
+  </head>
+  <body>
+    <div class="panel" id="panel">
+      <div class="panel-header">
+        <div class="status-dot" id="statusDot"></div>
+        <span class="panel-title" id="title">Detecting…</span>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label" id="labelCountry">Country</span>
+        <span class="info-value" id="country">—</span>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label" id="labelRegion">Region</span>
+        <span class="info-value" id="region">—</span>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label" id="labelLang">Language</span>
+        <span class="lang-badge" id="langBadge">—</span>
+      </div>
+
+      <div class="sep"></div>
+
+      <label class="lang-selector-label" id="labelManual" for="langSelect">Override language</label>
+      <select id="langSelect">
+        <option value="en">🇺🇸 English</option>
+        <option value="pt">🇧🇷 Português</option>
+        <option value="es">🇪🇸 Español</option>
+      </select>
+
+      <div class="secure-row">
+        <span class="lock-icon">🔒</span>
+        <span id="secureText">Secure geolocation · No data stored</span>
+      </div>
+    </div>
+
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
